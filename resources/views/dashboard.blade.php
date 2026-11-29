@@ -78,16 +78,20 @@
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
                 {{-- Kiri: Judul Deck Maritim & Waktu UTC --}}
                 <div class="flex items-center gap-3.5">
-                    <div class="relative w-11 h-11 rounded-xl bg-[#1b1f3b] text-sky-400 flex items-center justify-center text-lg font-bold shadow-xs">
-                        <i class="fa-solid fa-satellite-dish"></i>
+                    <div class="relative w-11 h-11 rounded-xl {{ Auth::user()->isCustomer() ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : 'bg-[#1b1f3b] text-sky-400' }} flex items-center justify-center text-lg font-bold shadow-xs">
+                        @if(Auth::user()->isCustomer())
+                            <i class="fa-solid fa-box-open"></i>
+                        @else
+                            <i class="fa-solid fa-satellite-dish"></i>
+                        @endif
                         <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white animate-ping"></span>
                     </div>
                     <div>
                         <div class="flex items-center gap-2.5">
-                            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">{{ Auth::user()->isCustomer() ? 'Pusat Pelacakan Kargo Maritim' : 'Pusat Kendali Pelayaran Maritim' }}</h1>
-                            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
-                                {{ Auth::user()->isCustomer() ? 'MONITORING KARGO AKTIF' : 'TELEMETRI BENTO AKTIF' }}
+                            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">{{ Auth::user()->isCustomer() ? 'Portal Monitoring Kargo Saya' : 'Pusat Kendali Pelayaran Maritim' }}</h1>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ Auth::user()->isCustomer() ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-sky-50 text-sky-700 border border-sky-200' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ Auth::user()->isCustomer() ? 'bg-emerald-500' : 'bg-sky-500' }} animate-pulse"></span>
+                                {{ Auth::user()->isCustomer() ? 'PORTAL PELANGGAN' : 'TELEMETRI BENTO AKTIF' }}
                             </span>
                         </div>
                         <div class="text-xs text-slate-500 flex flex-wrap items-center gap-3 mt-0.5">
@@ -95,7 +99,7 @@
                             <span class="text-slate-300">•</span>
                             <span>Satelit AIS: <strong class="text-emerald-700 font-bold">TERKONEKSI (100% ONLINE)</strong></span>
                             <span class="text-slate-300">•</span>
-                            <span>Peran: <strong class="text-slate-700 uppercase font-bold">{{ Auth::user()->role === 'admin' ? 'Administrator' : (Auth::user()->role === 'operator' ? 'Operator Logistik' : 'Pelanggan') }}</strong></span>
+                            <span>Peran: <strong class="uppercase font-bold {{ Auth::user()->isCustomer() ? 'text-emerald-700' : (Auth::user()->isOperator() ? 'text-amber-700' : 'text-purple-700') }}">{{ Auth::user()->role === 'admin' ? 'Administrator' : (Auth::user()->role === 'operator' ? 'Operator Logistik' : 'Pelanggan (' . Auth::user()->name . ')') }}</strong></span>
                         </div>
                     </div>
                 </div>
@@ -108,9 +112,9 @@
                             <span>Daftarkan Manifest Kargo</span>
                         </button>
                     @else
-                        <button @click="showBookingModal = true" class="px-4 py-2 bg-[#1b1f3b] hover:bg-sky-600 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition duration-200">
-                            <i class="fa-solid fa-cart-flatbed text-xs text-sky-400"></i>
-                            <span>Booking Kontainer Baru</span>
+                        <button @click="showBookingModal = true" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition duration-200">
+                            <i class="fa-solid fa-cart-flatbed text-xs text-white"></i>
+                            <span>+ Booking Kontainer Baru</span>
                         </button>
                     @endif
 
@@ -146,9 +150,9 @@
                         {{-- Header Tile 1 --}}
                         <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200 tracking-wider uppercase flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
-                                    {{ Auth::user()->isCustomer() ? 'KAPAL PEMBAWA KARGO ANDA' : 'KAPAL FLAGSHIP AKTIF' }}
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold {{ Auth::user()->isCustomer() ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-sky-50 text-sky-700 border border-sky-200' }} tracking-wider uppercase flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full {{ Auth::user()->isCustomer() ? 'bg-emerald-500' : 'bg-sky-500' }} animate-ping"></span>
+                                    {{ Auth::user()->isCustomer() ? 'KARGO ANDA SEDANG DIANGKUT' : 'KAPAL FLAGSHIP AKTIF' }}
                                 </span>
                             </div>
                             <span class="text-[11px] text-slate-400">{{ Auth::user()->isCustomer() ? 'STATUS PELAYARAN AKTIF' : 'IMO CALLSIGN: 9463047' }}</span>

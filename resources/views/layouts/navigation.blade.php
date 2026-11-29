@@ -61,8 +61,13 @@
                 </x-dropdown>
             </div>
 
-            <!-- Tombol Hamburger (Khusus Layar HP / Mobile) -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <!-- Tombol Hamburger & Identitas Akun Mobile (Khusus Layar HP) -->
+            <div class="-me-2 flex items-center gap-2 sm:hidden">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase {{ Auth::user()->role === 'admin' ? 'bg-purple-900/80 text-purple-300 border border-purple-600' : (Auth::user()->role === 'operator' ? 'bg-amber-900/80 text-amber-300 border border-amber-600' : 'bg-emerald-900/80 text-emerald-300 border border-emerald-600') }}">
+                    <i class="{{ Auth::user()->isCustomer() ? 'fa-solid fa-box-open' : 'fa-solid fa-shield-halved' }} mr-1"></i> 
+                    {{ Auth::user()->role === 'admin' ? 'ADMIN' : (Auth::user()->role === 'operator' ? 'OPERATOR' : 'PELANGGAN') }}
+                </span>
+
                 <button @click="open = ! open" class="p-2 rounded-md text-slate-400 hover:text-white hover:bg-[#252b4d]">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -75,11 +80,38 @@
 
     <!-- Menu Responsif (Tampilan Layar HP) -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-[#161a33] border-b border-[#292f54]">
+        <div class="px-4 py-2.5 bg-[#12162b] border-b border-[#292f54] text-xs flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-sky-600 flex items-center justify-center text-[10px] text-white font-bold">
+                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                </div>
+                <div>
+                    <div class="text-white font-bold">{{ Auth::user()->name }}</div>
+                    <div class="text-[10px] text-slate-400">{{ Auth::user()->email }}</div>
+                </div>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ Auth::user()->isCustomer() ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (Auth::user()->isOperator() ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-purple-500/20 text-purple-300 border border-purple-500/40') }}">
+                {{ Auth::user()->role === 'customer' ? 'Pelanggan' : (Auth::user()->role === 'operator' ? 'Operator' : 'Admin') }}
+            </span>
+        </div>
         <div class="pt-2 pb-3 space-y-1 px-4">
-            <a href="{{ route('dashboard') }}" class="block py-2 text-sm font-bold text-sky-400">Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="block py-2 text-sm font-bold text-sky-400">
+                <i class="fa-solid fa-chart-pie mr-1.5"></i> Dashboard
+            </a>
             @if(Auth::user()->isAdmin())
-                <a href="{{ route('admin.index') }}" class="block py-2 text-sm font-bold text-purple-300">Konsol Admin</a>
+                <a href="{{ route('admin.index') }}" class="block py-2 text-sm font-bold text-purple-300">
+                    <i class="fa-solid fa-screwdriver-wrench mr-1.5"></i> Konsol Admin
+                </a>
             @endif
+            <a href="{{ route('profile.edit') }}" class="block py-2 text-sm font-bold text-slate-300 hover:text-white">
+                <i class="fa-regular fa-user mr-1.5"></i> Profil Saya
+            </a>
+            <form method="POST" action="{{ route('logout') }}" class="pt-2 border-t border-[#292f54]">
+                @csrf
+                <button type="submit" class="w-full text-left py-2 text-sm font-bold text-rose-300 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun
+                </button>
+            </form>
         </div>
     </div>
 </nav>
