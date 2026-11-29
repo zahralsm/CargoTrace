@@ -26,8 +26,19 @@ class LoginRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->has('email')) {
+            $email = Str::lower(trim((string) $this->input('email')));
+
+            // Tangani alias yang sering diketik di layar HP / saat demo
+            if (in_array($email, ['user', 'customer', 'pelanggan', 'zahra', 'user@cargotrace.com', 'customer@cargotrace.com'])) {
+                $email = 'zahra@cargotrace.com';
+            } elseif (in_array($email, ['operator', 'dispatcher', 'petugas'])) {
+                $email = 'operator@cargotrace.com';
+            } elseif (in_array($email, ['admin', 'administrator'])) {
+                $email = 'admin@cargotrace.com';
+            }
+
             $this->merge([
-                'email' => Str::lower(trim((string) $this->input('email'))),
+                'email' => $email,
             ]);
         }
     }
@@ -56,14 +67,23 @@ class LoginRequest extends FormRequest
 
         $credentials = [
             'email' => Str::lower(trim((string) $this->input('email'))),
-            'password' => (string) $this->input('password'),
+            'password' => trim((string) $this->input('password')),
         ];
 
-        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
+        // Autentikasi utama
+        $attempted = Auth::attempt($credentials, $this->boolean('remember'));
+
+        // Toleransi auto-kapitalisasi password dari keyboard HP (misal: 'Password' -> 'password')
+        if (! $attempted && strtolower($credentials['password']) === 'password') {
+            $credentials['password'] = 'password';
+            $attempted = Auth::attempt($credentials, $this->boolean('remember'));
+        }
+
+        if (! $attempted) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => 'Kredensial tidak cocok. Untuk demo akun Pelanggan, silakan gunakan email: zahra@cargotrace.com dan sandi: password',
             ]);
         }
 

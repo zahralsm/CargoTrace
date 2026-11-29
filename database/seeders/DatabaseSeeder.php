@@ -48,6 +48,27 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Alias akun untuk kenyamanan pengujian demo
+        User::firstOrCreate(
+            ['email' => 'customer@cargotrace.com'],
+            [
+                'name' => 'Zahra (Nusantara Agri Export)',
+                'role' => 'customer',
+                'phone' => '+628110000003',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'user@cargotrace.com'],
+            [
+                'name' => 'Zahra (Nusantara Agri Export)',
+                'role' => 'customer',
+                'phone' => '+628110000003',
+                'password' => Hash::make('password'),
+            ]
+        );
+
         $customer2 = User::firstOrCreate(
             ['email' => 'siti@globaltrade.com'],
             [
