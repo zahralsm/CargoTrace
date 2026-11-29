@@ -71,27 +71,23 @@
     </style>
 
     {{-- KANVAS DECK MARITIM UTAMA (TEMA PUTIH BERSIH / EXECUTIVE LIGHT MODE) --}}
-    <div x-data="{ showCreateModal: false, showBookingModal: false }" class="bg-slate-100 text-slate-800 min-h-screen py-5 px-3 sm:px-6 lg:px-8">
+    <div x-data="{ showCreateModal: false }" class="bg-slate-100 text-slate-800 min-h-screen py-5 px-3 sm:px-6 lg:px-8">
         <div class="max-w-[1600px] mx-auto space-y-5">
 
             {{-- 1. PITA PUSAT KENDALI TELEMETRI MARITIM --}}
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
                 {{-- Kiri: Judul Deck Maritim & Waktu UTC --}}
                 <div class="flex items-center gap-3.5">
-                    <div class="relative w-11 h-11 rounded-xl {{ Auth::user()->isCustomer() ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30' : 'bg-[#1b1f3b] text-sky-400' }} flex items-center justify-center text-lg font-bold shadow-xs">
-                        @if(Auth::user()->isCustomer())
-                            <i class="fa-solid fa-box-open"></i>
-                        @else
-                            <i class="fa-solid fa-satellite-dish"></i>
-                        @endif
+                    <div class="relative w-11 h-11 rounded-xl bg-[#1b1f3b] text-sky-400 flex items-center justify-center text-lg font-bold shadow-xs">
+                        <i class="fa-solid fa-satellite-dish"></i>
                         <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white animate-ping"></span>
                     </div>
                     <div>
                         <div class="flex items-center gap-2.5">
-                            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">{{ Auth::user()->isCustomer() ? 'Portal Monitoring Kargo Saya' : 'Pusat Kendali Pelayaran Maritim' }}</h1>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ Auth::user()->isCustomer() ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-sky-50 text-sky-700 border border-sky-200' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ Auth::user()->isCustomer() ? 'bg-emerald-500' : 'bg-sky-500' }} animate-pulse"></span>
-                                {{ Auth::user()->isCustomer() ? 'PORTAL PELANGGAN' : 'TELEMETRI BENTO AKTIF' }}
+                            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight">{{ Auth::user()->isCustomer() ? 'Pusat Pelacakan Kargo Maritim' : 'Pusat Kendali Pelayaran Maritim' }}</h1>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                {{ Auth::user()->isCustomer() ? 'MONITORING KARGO AKTIF' : 'TELEMETRI BENTO AKTIF' }}
                             </span>
                         </div>
                         <div class="text-xs text-slate-500 flex flex-wrap items-center gap-3 mt-0.5">
@@ -99,7 +95,7 @@
                             <span class="text-slate-300">•</span>
                             <span>Satelit AIS: <strong class="text-emerald-700 font-bold">TERKONEKSI (100% ONLINE)</strong></span>
                             <span class="text-slate-300">•</span>
-                            <span>Peran: <strong class="uppercase font-bold {{ Auth::user()->isCustomer() ? 'text-emerald-700' : (Auth::user()->isOperator() ? 'text-amber-700' : 'text-purple-700') }}">{{ Auth::user()->role === 'admin' ? 'Administrator' : (Auth::user()->role === 'operator' ? 'Operator Logistik' : 'Pelanggan (' . Auth::user()->name . ')') }}</strong></span>
+                            <span>Peran: <strong class="uppercase font-bold text-slate-700">{{ Auth::user()->role === 'admin' ? 'Administrator' : (Auth::user()->role === 'operator' ? 'Operator Logistik' : 'Pelanggan') }}</strong></span>
                         </div>
                     </div>
                 </div>
@@ -111,14 +107,9 @@
                             <i class="fa-solid fa-plus text-xs"></i>
                             <span>Daftarkan Manifest Kargo</span>
                         </button>
-                    @else
-                        <button @click="showBookingModal = true" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition duration-200">
-                            <i class="fa-solid fa-cart-flatbed text-xs text-white"></i>
-                            <span>+ Booking Kontainer Baru</span>
-                        </button>
                     @endif
 
-                    <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 ">
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
                         <i class="fa-solid fa-location-crosshairs text-sky-600"></i>
                         <span>GIS WGS-84</span>
                     </div>
@@ -150,9 +141,9 @@
                         {{-- Header Tile 1 --}}
                         <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold {{ Auth::user()->isCustomer() ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-sky-50 text-sky-700 border border-sky-200' }} tracking-wider uppercase flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full {{ Auth::user()->isCustomer() ? 'bg-emerald-500' : 'bg-sky-500' }} animate-ping"></span>
-                                    {{ Auth::user()->isCustomer() ? 'KARGO ANDA SEDANG DIANGKUT' : 'KAPAL FLAGSHIP AKTIF' }}
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200 tracking-wider uppercase flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
+                                    {{ Auth::user()->isCustomer() ? 'KAPAL PEMBAWA KARGO ANDA' : 'KAPAL FLAGSHIP AKTIF' }}
                                 </span>
                             </div>
                             <span class="text-[11px] text-slate-400">{{ Auth::user()->isCustomer() ? 'STATUS PELAYARAN AKTIF' : 'IMO CALLSIGN: 9463047' }}</span>
@@ -1002,121 +993,7 @@
                 </div>
             @endif
 
-            {{-- 6. MODAL PENGAJUAN BOOKING KONTAINER (Khusus Pelanggan / Customer) --}}
-            @if(Auth::user()->isCustomer())
-                <div x-show="showBookingModal" 
-                     x-cloak 
-                     class="fixed inset-0 z-[99999] overflow-y-auto" 
-                     style="display: none;"
-                     @keydown.escape.window="showBookingModal = false">
-                    
-                    {{-- Backdrop Gelap dengan Blur --}}
-                    <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity" @click="showBookingModal = false"></div>
 
-                    <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-6" x-data="{ bookedSuccess: false, originPort: '', destPort: '', cargoType: '', weight: '' }">
-                        <div class="relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-slate-200">
-                            
-                            {{-- Header Modal --}}
-                            <div class="bg-[#1b1f3b] px-6 py-5 flex items-center justify-between text-white border-b border-[#292f54]">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-400 flex items-center justify-center text-lg">
-                                        <i class="fa-solid fa-ship"></i>
-                                    </div>
-                                    <div>
-                                        <h3 class="text-base font-black text-white tracking-tight">Booking & Pengajuan Kargo Baru</h3>
-                                        <p class="text-xs text-slate-300 mt-0.5">Reservasi Kontainer Maritim (FCL & LCL) & Dispatcher Service</p>
-                                    </div>
-                                </div>
-                                <button type="button" @click="showBookingModal = false" class="text-slate-400 hover:text-white transition">
-                                    <i class="fa-solid fa-xmark text-lg"></i>
-                                </button>
-                            </div>
-
-                            {{-- Isi Modal --}}
-                            <div class="p-6 space-y-5">
-                                {{-- Kotak Edukasi / Alur SOP --}}
-                                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-start gap-3 text-xs text-sky-900 leading-relaxed">
-                                    <i class="fa-solid fa-circle-info text-sky-600 text-base mt-0.5"></i>
-                                    <div>
-                                        <strong class="font-bold text-sky-950">Alur Resmi Pemesanan Kontainer:</strong>
-                                        <p class="mt-1 text-sky-800">Sesuai SOP pelabuhan & arsitektur sistem CargoTrace, manifest kontainer dan nomor pelacakan resmi diterbitkan langsung oleh <strong>Tim Dispatcher / Operator Logistik</strong> setelah slot kapal dan dokumen muatan Anda diverifikasi.</p>
-                                    </div>
-                                </div>
-
-                                <template x-if="bookedSuccess">
-                                    <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3">
-                                        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
-                                            <i class="fa-solid fa-circle-check"></i>
-                                        </div>
-                                        <h4 class="font-extrabold text-slate-900 text-sm">Permintaan Booking Berhasil Dikirim!</h4>
-                                        <p class="text-xs text-slate-600 max-w-md mx-auto">
-                                            Tiket reservasi kontainer Anda telah diteruskan ke Operator Dispatcher Pelabuhan. Operator akan menyiapkan slot manifest kargo Anda dan menghubungi Anda sesaat lagi.
-                                        </p>
-                                        <button @click="bookedSuccess = false; showBookingModal = false" class="mt-2 px-5 py-2.5 rounded-xl bg-[#1b1f3b] text-white text-xs font-bold hover:bg-sky-600 transition">
-                                            Tutup & Kembali ke Dashboard
-                                        </button>
-                                    </div>
-                                </template>
-
-                                <template x-if="!bookedSuccess">
-                                    <form @submit.prevent="bookedSuccess = true" class="space-y-4">
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pelabuhan Muat (Asal)</label>
-                                                <select x-model="originPort" required class="w-full text-xs rounded-xl border border-slate-300 py-2.5 px-3 bg-white text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500">
-                                                    <option value="">Pilih Pelabuhan Asal...</option>
-                                                    <option value="Jakarta (IDTPP)">Tanjung Priok, Jakarta (IDTPP)</option>
-                                                    <option value="Surabaya (IDSUB)">Tanjung Perak, Surabaya (IDSUB)</option>
-                                                    <option value="Singapore (SGSIN)">Port of Singapore (SGSIN)</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Pelabuhan Bongkar (Tujuan)</label>
-                                                <select x-model="destPort" required class="w-full text-xs rounded-xl border border-slate-300 py-2.5 px-3 bg-white text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500">
-                                                    <option value="">Pilih Pelabuhan Tujuan...</option>
-                                                    <option value="Rotterdam (NLRTM)">Port of Rotterdam, Belanda (NLRTM)</option>
-                                                    <option value="Sydney (AUBOT)">Port Botany, Sydney (AUBOT)</option>
-                                                    <option value="Singapore (SGSIN)">Port of Singapore (SGSIN)</option>
-                                                    <option value="Los Angeles (USLAX)">Port of Los Angeles (USLAX)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Komoditas Barang</label>
-                                                <input type="text" x-model="cargoType" required placeholder="Contoh: Biji Kopi Robusta / Elektronik" class="w-full text-xs rounded-xl border border-slate-300 py-2.5 px-3 bg-white text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500">
-                                            </div>
-                                            <div>
-                                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Estimasi Bobot Muatan (Kg)</label>
-                                                <input type="number" x-model="weight" required min="100" placeholder="Contoh: 18500" class="w-full text-xs rounded-xl border border-slate-300 py-2.5 px-3 bg-white text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500">
-                                            </div>
-                                        </div>
-
-                                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-                                            <div class="flex items-center gap-2">
-                                                <i class="fa-solid fa-headset text-sky-600"></i>
-                                                <span>Layanan Dispatcher & Call Center:</span>
-                                            </div>
-                                            <span class="font-extrabold text-sky-700">+62 21 8000-CARGO (24/7)</span>
-                                        </div>
-
-                                        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                                            <button type="button" @click="showBookingModal = false" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
-                                                Batal
-                                            </button>
-                                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 transition flex items-center gap-2 shadow-xs">
-                                                <i class="fa-solid fa-paper-plane text-xs"></i>
-                                                <span>Kirim Permintaan Booking</span>
-                                            </button>
-                                        </div>
-                                    </form>
-                                </template>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
 
             {{-- FOOTER OPERASIONAL MARITIM --}}
             <footer class="pt-6 pb-4 border-t border-slate-200 text-xs text-slate-500">
